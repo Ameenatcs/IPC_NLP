@@ -1,0 +1,10 @@
+streamlit
+pandas
+numpy
+pdfplumber
+camelot-py
+PyPDF2
+nltk
+openpyxl
+regex
+tqdm
