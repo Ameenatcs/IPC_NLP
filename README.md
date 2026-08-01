@@ -1,98 +1,154 @@
-IPC NLP – PDF to Dataset App
-============================
+# IPC NLP — Aerospace Alloy Information Extraction
 
-This app lets you:
-- Upload research PDFs about aerospace alloys
-- Automatically extract tables and text
-- Generate a final dataset (CSV & Excel) with alloy compositions and properties
+A Dockerized NLP and document-processing application that extracts alloy compositions and material properties from aerospace research papers and converts them into structured CSV and Excel datasets.
 
-You do NOT need Python or any libraries. Only Docker Desktop.
+This project was developed during an AI research internship at the Department of Materials and Manufacturing, Jönköping University, Sweden.
 
+## Problem
 
-1. Requirements
-----------------
-1) Windows 10 or 11
-2) Docker Desktop installed and running
+Important information about aerospace alloys is often distributed across paragraphs and tables in scientific PDF documents. Manually identifying alloy compositions, mechanical properties, thermal properties, and processing conditions is time-consuming and difficult to scale.
 
-Download Docker Desktop:
-https://www.docker.com/products/docker-desktop/
+This application automates the document-processing workflow and presents the extracted information in a searchable Streamlit interface.
 
-After installation, open Docker Desktop and make sure it says:
-"Engine running" at the bottom left.
+## Key Features
 
+- Upload one or more scientific PDF documents
+- Extract raw text and tables from PDFs
+- Clean and segment document text
+- Identify alloy compositions and material properties
+- Combine text-based and table-based features
+- Generate structured CSV and Excel datasets
+- Search, filter, and inspect results through Streamlit
+- Run the complete application using Docker
 
-2. Folder Structure
---------------------
-After unzipping, you should have:
+## Processing Pipeline
 
-IPC_NLP
- ├─ run_app.bat
- └─ IPC_Trail8
-     ├─ app.py
-     ├─ Dockerfile
-     ├─ requirements.txt
-     ├─ Dataset/
-     ├─ Research_Paper/
-     └─ Script/
+The application runs the following stages:
 
+1. Scan the uploaded research papers
+2. Extract raw text and document content
+3. Clean and segment the extracted text
+4. Extract tables using PDFPlumber and Camelot
+5. Extract features from tables
+6. Extract features from text
+7. Combine the extracted information into a final dataset
 
-3. How to Start the App (One Click)
-------------------------------------
-1) Open the folder: IPC_NLP
-2) Double-click:  run_app.bat
-3) A black window will open and:
-   - Build the app (first time may take a few minutes)
-   - Start the app inside Docker
+## Project Structure
 
-4) When you see this message:
+```text
+IPC_NLP/
+├── app.py
+├── Dockerfile
+├── requirements.txt
+├── Dataset/
+│   ├── clean/
+│   ├── features/
+│   ├── raw/
+│   ├── tables/
+│   ├── final_dataset.csv
+│   └── final_dataset.xlsx
+├── Research_Paper/
+└── Script/
+    ├── 00_scan_papers.py
+    ├── 01_extract_raw_content.py
+    ├── 02_clean_text.py
+    ├── 03_extract_tables.py
+    ├── 03b_extract_tables_camelot.py
+    ├── 04_extract_Table_features.py
+    ├── 05_extract_text_features.py
+    └── 06_build_final_dataset.py
+```
 
-   "You can now view your Streamlit app in your browser.
-    URL: http://0.0.0.0:8501"
+## Run with Docker
 
-5) Open your browser (Chrome/Edge) and go to:
+### Requirements
 
-   http://localhost:8501
+- Git
+- Docker Desktop
 
+### Installation
 
-4. How to Use the App
-----------------------
-1) On the left sidebar:
-   - Upload one or more PDF files (research papers).
-     These are saved into IPC_Trail8/Research_Paper.
+Clone the repository:
 
-2) In the sidebar, click:
-   - "Run pipeline (00 → 06)"  to process with existing data, or
-   - "Clean & run" to delete old intermediate data and rebuild everything.
+```bash
+git clone https://github.com/Ameenatcs/IPC_NLP.git
+cd IPC_NLP
+```
 
-3) Wait for the pipeline to finish.
-   - The main page will show the final dataset.
-   - You can filter, search, and inspect each row.
+Build the Docker image:
 
-4) The final dataset is saved to:
+```bash
+docker build -t ipc-nlp .
+```
 
-   - IPC_Trail8/Dataset/final_dataset.csv
-   - IPC_Trail8/Dataset/final_dataset.xlsx
+Run the application:
 
-You can open these files directly in Excel or any other tool.
+```bash
+docker run -p 8501:8501 ipc-nlp
+```
 
+Open the application in your browser:
 
-5. Stopping the App
---------------------
-- Close the browser tab if you like.
-- Then close the black window (command prompt).
-  This will stop the Docker container.
-- Your data in the Dataset/ folder remains saved on disk.
+```text
+http://localhost:8501
+```
 
+## Run Locally
 
-6. Common Issues
------------------
-• Browser does not open the app:
-  - Check that Docker Desktop is running ("Engine running").
-  - Make sure the black window shows the "You can now view..." message.
-  - Then open:  http://localhost:8501
+Install the required Python packages:
 
-• Port already in use:
-  - If you had another Streamlit or Docker app using port 8501,
-    close that first, then run run_app.bat again.
+```bash
+pip install -r requirements.txt
+```
 
+Start the Streamlit application:
 
+```bash
+streamlit run app.py
+```
+
+Then open:
+
+```text
+http://localhost:8501
+```
+
+## Using the Application
+
+1. Upload one or more research papers in PDF format.
+2. Select **Run pipeline (00 → 06)** to process the available documents.
+3. Select **Clean & run** when you want to remove intermediate results and rebuild the dataset.
+4. Review, search, and filter the extracted information in the Streamlit interface.
+
+The final datasets are generated as:
+
+```text
+Dataset/final_dataset.csv
+Dataset/final_dataset.xlsx
+```
+
+## Technology Stack
+
+- Python
+- Streamlit
+- Pandas and NumPy
+- PDFPlumber
+- Camelot
+- PyPDF2
+- NLTK
+- Docker
+- CSV and Excel
+
+## Current Limitations
+
+- Extraction quality depends on the formatting and quality of the source PDFs.
+- Complex or scanned tables may require additional preprocessing.
+- Automatically extracted properties should be validated before use in scientific or engineering decisions.
+
+## Future Improvements
+
+- Add evaluation metrics using manually labelled documents
+- Improve extraction from scanned and irregular tables
+- Add entity normalisation for alloy names and measurement units
+- Add automated tests and continuous integration
+- Support additional scientific document formats
